@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Be My Valentine?</title>
+    <style>
+      :root {
+        --bg-1: #ffe2ec;
+        --bg-2: #ffd5b5;
+        --card: #ffffff;
+        --accent: #ff4d6d;
+        --accent-dark: #d6336c;
+        --text: #2b2b2b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+        color: var(--text);
+        background: radial-gradient(circle at top left, var(--bg-1), transparent 50%),
+          radial-gradient(circle at bottom right, var(--bg-2), transparent 55%),
+          #fff7fb;
+      }
+
+      .wrap {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(560px, 92vw);
+        background: var(--card);
+        border-radius: 28px;
+        padding: 40px 36px 44px;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.12);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before,
+      .card::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255, 77, 109, 0.15);
+        z-index: 0;
+      }
+
+      .card::before {
+        top: -70px;
+        left: -60px;
+      }
+
+      .card::after {
+        bottom: -90px;
+        right: -70px;
+      }
+
+      .content {
+        position: relative;
+        z-index: 1;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3.5vw, 2.8rem);
+        margin: 0 0 12px;
+      }
+
+      p {
+        margin: 0 0 28px;
+        font-size: 1.05rem;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 14px 28px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.2s ease;
+      }
+
+      #yesBtn {
+        background: var(--accent);
+        color: white;
+        box-shadow: 0 10px 20px rgba(255, 77, 109, 0.35);
+      }
+
+      #yesBtn:hover {
+        transform: translateY(-2px) scale(1.02);
+      }
+
+      #maybeBtn {
+        background: #fff2c6;
+        color: #b06b00;
+        box-shadow: 0 6px 12px rgba(176, 107, 0, 0.2);
+      }
+
+      #noBtn {
+        background: #ffe8ef;
+        color: var(--accent-dark);
+        box-shadow: 0 6px 12px rgba(214, 51, 108, 0.2);
+        position: relative;
+      }
+
+      .message {
+        margin-top: 24px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--accent-dark);
+      }
+
+      .dog {
+        display: none;
+        width: min(320px, 80vw);
+        margin: 20px auto 0;
+        border-radius: 18px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 32px 24px 38px;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="confetti"></canvas>
+    <div class="wrap">
+      <div class="card">
+        <div class="content">
+          <h1>Will you be my Valentine?</h1>
+          <p>Every day with you feels like a love song. Be my special date?</p>
+          <div class="buttons">
+            <button id="yesBtn">Yes</button>
+            <button id="maybeBtn">Maybe</button>
+            <button id="noBtn">No</button>
+          </div>
+          <img id="dogImg" class="dog" src="valentine-dog.jpg" alt="Happy dog with a rose" />
+          <div id="message" class="message" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const maybeBtn = document.getElementById("maybeBtn");
+      const message = document.getElementById("message");
+      const dogImg = document.getElementById("dogImg");
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function moveNoButton() {
+        const padding = 16;
+        const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+        const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+        const nextX = Math.max(padding, Math.random() * maxX);
+        const nextY = Math.max(padding, Math.random() * maxY);
+
+        noBtn.style.position = "fixed";
+        noBtn.style.left = `${nextX}px`;
+        noBtn.style.top = `${nextY}px`;
+      }
+
+      noBtn.addEventListener("mouseenter", moveNoButton);
+      noBtn.addEventListener("touchstart", moveNoButton);
+
+      let confettiPieces = [];
+      let animationId = null;
+
+      function createConfettiPiece() {
+        return {
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          size: 6 + Math.random() * 8,
+          color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+          speed: 2 + Math.random() * 4,
+          drift: -1 + Math.random() * 2,
+          rotation: Math.random() * Math.PI,
+          spin: -0.05 + Math.random() * 0.1,
+        };
+      }
+
+      function startConfetti() {
+        confettiPieces = Array.from({ length: 180 }, createConfettiPiece);
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+        }
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettiPieces.forEach((p) => {
+          p.y += p.speed;
+          p.x += p.drift;
+          p.rotation += p.spin;
+
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+
+        animationId = requestAnimationFrame(animateConfetti);
+      }
+
+      yesBtn.addEventListener("click", () => {
+        message.textContent = "Yay! I can't wait to celebrate with you!";
+        dogImg.style.display = "block";
+        startConfetti();
+      });
+
+      maybeBtn.addEventListener("click", () => {
+        message.textContent = "I can wait... but I hope it's a yes!";
+      });
+    </script>
+  </body>
+</html>
