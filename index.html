@@ -3,265 +3,1036 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Be My Valentine?</title>
+    <title>Notion Routine Template Agent</title>
     <style>
       :root {
-        --bg-1: #ffe2ec;
-        --bg-2: #ffd5b5;
-        --card: #ffffff;
-        --accent: #ff4d6d;
-        --accent-dark: #d6336c;
-        --text: #2b2b2b;
+        color-scheme: dark;
+        --bg: #080b10;
+        --panel: #111720;
+        --panel-strong: #18212d;
+        --panel-soft: #0d1219;
+        --ink: #f2f6fb;
+        --muted: #94a3b8;
+        --line: #263344;
+        --green: #6ee7b7;
+        --green-soft: #12352f;
+        --blue: #8ec5ff;
+        --blue-soft: #122c45;
+        --gold: #f4c76b;
+        --gold-soft: #3a2c12;
+        --red: #ff9d94;
+        --red-soft: #401d22;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
       }
 
       * {
         box-sizing: border-box;
       }
 
-      html,
       body {
-        height: 100%;
         margin: 0;
-        font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
-        color: var(--text);
-        background: radial-gradient(circle at top left, var(--bg-1), transparent 50%),
-          radial-gradient(circle at bottom right, var(--bg-2), transparent 55%),
-          #fff7fb;
+        min-height: 100vh;
+        background:
+          linear-gradient(180deg, rgba(20, 31, 44, 0.86), rgba(8, 11, 16, 0.94) 36%),
+          var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
 
-      .wrap {
-        min-height: 100%;
+      button,
+      textarea,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+      }
+
+      .sidebar {
+        border-right: 1px solid var(--line);
+        background: rgba(17, 23, 32, 0.95);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.18);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mark {
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
         display: grid;
         place-items: center;
-        padding: 24px;
+        background: var(--green-soft);
+        color: var(--green);
+        border-radius: 8px;
+        font-weight: 800;
       }
 
-      .card {
-        width: min(560px, 92vw);
-        background: var(--card);
-        border-radius: 28px;
-        padding: 40px 36px 44px;
-        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.12);
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .card::before,
-      .card::after {
-        content: "";
-        position: absolute;
-        width: 180px;
-        height: 180px;
-        border-radius: 50%;
-        background: rgba(255, 77, 109, 0.15);
-        z-index: 0;
-      }
-
-      .card::before {
-        top: -70px;
-        left: -60px;
-      }
-
-      .card::after {
-        bottom: -90px;
-        right: -70px;
-      }
-
-      .content {
-        position: relative;
-        z-index: 1;
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
       }
 
       h1 {
-        font-size: clamp(2rem, 3.5vw, 2.8rem);
-        margin: 0 0 12px;
-      }
-
-      p {
-        margin: 0 0 28px;
-        font-size: 1.05rem;
-      }
-
-      .buttons {
-        display: flex;
-        justify-content: center;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-
-      button {
-        border: none;
-        border-radius: 999px;
-        padding: 14px 28px;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.2s ease;
-      }
-
-      #yesBtn {
-        background: var(--accent);
-        color: white;
-        box-shadow: 0 10px 20px rgba(255, 77, 109, 0.35);
-      }
-
-      #yesBtn:hover {
-        transform: translateY(-2px) scale(1.02);
-      }
-
-      #maybeBtn {
-        background: #fff2c6;
-        color: #b06b00;
-        box-shadow: 0 6px 12px rgba(176, 107, 0, 0.2);
-      }
-
-      #noBtn {
-        background: #ffe8ef;
-        color: var(--accent-dark);
-        box-shadow: 0 6px 12px rgba(214, 51, 108, 0.2);
-        position: relative;
-      }
-
-      .message {
-        margin-top: 24px;
         font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--accent-dark);
+        line-height: 1.2;
       }
 
-      .dog {
-        display: none;
-        width: min(320px, 80vw);
-        margin: 20px auto 0;
-        border-radius: 18px;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      .subtle {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.45;
       }
 
-      canvas {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 5;
+      label {
+        color: var(--ink);
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 750;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0;
       }
 
-      @media (max-width: 480px) {
-        .card {
-          padding: 32px 24px 38px;
+      textarea,
+      input,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        background: var(--panel-soft);
+        outline: none;
+      }
+
+      textarea:focus,
+      input:focus,
+      select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.14);
+      }
+
+      textarea {
+        min-height: 300px;
+        resize: vertical;
+        padding: 14px;
+        line-height: 1.5;
+      }
+
+      input,
+      select {
+        height: 42px;
+        padding: 0 12px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .action-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+      }
+
+      .publish-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .publish-row .status {
+        grid-column: 1 / -1;
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        cursor: pointer;
+        color: #062018;
+        background: linear-gradient(180deg, #86efc8, var(--green));
+        font-weight: 760;
+        box-shadow: 0 12px 24px rgba(12, 154, 116, 0.18);
+      }
+
+      .btn.secondary {
+        color: var(--ink);
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        box-shadow: none;
+      }
+
+      .status {
+        min-height: 22px;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.35;
+      }
+
+      .status a {
+        color: var(--green);
+        font-weight: 750;
+      }
+
+      .main {
+        padding: 28px;
+        display: grid;
+        gap: 20px;
+        align-content: start;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .topbar h2 {
+        font-size: clamp(1.7rem, 3vw, 2.7rem);
+        line-height: 1.02;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(120px, 1fr));
+        gap: 12px;
+      }
+
+      .stat,
+      .block,
+      .insight {
+        border: 1px solid var(--line);
+        background: rgba(17, 23, 32, 0.88);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .stat {
+        padding: 14px;
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 750;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+
+      .stat strong {
+        font-size: 1.7rem;
+      }
+
+      .planner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+        gap: 18px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+      }
+
+      .template-output {
+        min-height: 380px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0a0f16;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.55;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 0.92rem;
+      }
+
+      .block {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;
+        gap: 14px;
+        padding: 14px;
+        align-items: center;
+      }
+
+      .time {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        font-weight: 760;
+      }
+
+      .task-title {
+        font-weight: 780;
+        line-height: 1.25;
+      }
+
+      .task-meta {
+        color: var(--muted);
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.84rem;
+        margin-top: 4px;
+      }
+
+      .pill {
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 0.78rem;
+        font-weight: 760;
+      }
+
+      .pill.deep {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .pill.quick {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .pill.errand {
+        background: var(--gold-soft);
+        color: var(--gold);
+      }
+
+      .pill.urgent {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .side-panel {
+        display: grid;
+        gap: 14px;
+      }
+
+      .insight {
+        padding: 16px;
+      }
+
+      .insight h3 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+
+      .insight ul {
+        color: var(--muted);
+        margin: 0;
+        padding-left: 18px;
+        line-height: 1.55;
+      }
+
+      .empty {
+        min-height: 380px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--muted);
+        padding: 24px;
+      }
+
+      @media (max-width: 960px) {
+        .app,
+        .planner {
+          grid-template-columns: 1fr;
         }
 
-        button {
-          width: 100%;
+        .sidebar {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .main,
+        .sidebar {
+          padding: 18px;
+        }
+
+        .topbar {
+          align-items: start;
+          flex-direction: column;
+        }
+
+        .stats,
+        .controls,
+        .action-row,
+        .publish-row {
+          grid-template-columns: 1fr;
+        }
+
+        .block {
+          grid-template-columns: 1fr;
         }
       }
     </style>
   </head>
   <body>
-    <canvas id="confetti"></canvas>
-    <div class="wrap">
-      <div class="card">
-        <div class="content">
-          <h1>Will you be my Valentine?</h1>
-          <p>Every day with you feels like a love song. Be my special date?</p>
-          <div class="buttons">
-            <button id="yesBtn">Yes</button>
-            <button id="maybeBtn">Maybe</button>
-            <button id="noBtn">No</button>
+    <main class="app">
+      <section class="sidebar" aria-label="Planner inputs">
+        <div class="brand">
+          <div class="mark">AI</div>
+          <div>
+            <h1>Notion Routine Template</h1>
+            <p class="subtle">Paste raw notes. The agent turns them into a polished Notion-ready daily page.</p>
           </div>
-          <img id="dogImg" class="dog" src="valentine-dog.jpg" alt="Happy dog with a rose" />
-          <div id="message" class="message" aria-live="polite"></div>
         </div>
-      </div>
-    </div>
+
+        <div>
+          <label for="notesInput">Notes</label>
+          <textarea id="notesInput" spellcheck="true">Finish AI agents lesson - 90m
+Call dentist
+Gym 45m
+Buy groceries
+Email professor about project due tomorrow
+Read 20 pages
+Pay credit card bill
+Clean room 25m
+Practice coding for 1 hour</textarea>
+        </div>
+
+        <div class="controls">
+          <div>
+            <label for="startTime">Start</label>
+            <input id="startTime" type="time" value="08:30" />
+          </div>
+          <div>
+            <label for="endTime">End</label>
+            <input id="endTime" type="time" value="21:00" />
+          </div>
+          <div>
+            <label for="energy">Best energy</label>
+            <select id="energy">
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+          <div>
+            <label for="breaks">Breaks</label>
+            <select id="breaks">
+              <option value="normal">Normal</option>
+              <option value="light">Light</option>
+              <option value="heavy">Frequent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn" id="planBtn">Generate Template</button>
+          <button class="btn secondary" id="sampleBtn">Sample</button>
+        </div>
+
+        <div class="publish-row">
+          <button class="btn" id="notionBtn">Create in Notion</button>
+          <button class="btn secondary" id="markdownBtn">Download MD</button>
+          <button class="btn secondary" id="calendarBtn">Calendar ICS</button>
+          <button class="btn secondary" id="googleBtn">Google Links</button>
+          <button class="btn secondary" id="csvBtn">Task CSV</button>
+          <button class="btn secondary" id="todoistBtn">Todoist CSV</button>
+          <button class="btn secondary" id="remindersBtn">Reminders TXT</button>
+          <button class="btn secondary" id="tasksBtn">Tasks JSON</button>
+          <p class="status" id="notionStatus">Requires local server settings in <code>.env</code>. Downloads work without setup.</p>
+        </div>
+      </section>
+
+      <section class="main" aria-label="Generated routine">
+        <div class="topbar">
+          <div>
+            <p class="subtle" id="todayLabel"></p>
+            <h2>Your Notion template</h2>
+          </div>
+          <button class="btn secondary" id="copyBtn">Copy Template</button>
+        </div>
+
+        <section class="stats" aria-label="Plan summary">
+          <div class="stat"><span>Tasks</span><strong id="taskCount">0</strong></div>
+          <div class="stat"><span>Focus</span><strong id="focusCount">0</strong></div>
+          <div class="stat"><span>Quick wins</span><strong id="quickCount">0</strong></div>
+          <div class="stat"><span>Planned</span><strong id="plannedHours">0h</strong></div>
+        </section>
+
+        <section class="planner">
+          <div id="timeline" class="timeline">
+            <div class="empty">
+              <p>Click Generate Template to convert raw notes into a Notion-ready page.</p>
+            </div>
+          </div>
+
+          <aside class="side-panel">
+            <div class="insight">
+              <h3>Template structure</h3>
+              <ul id="reasoning">
+                <li>Waiting for tasks.</li>
+              </ul>
+            </div>
+            <div class="insight">
+              <h3>How to use in Notion</h3>
+              <ul>
+                <li>Click Copy Template.</li>
+                <li>Paste into a blank Notion page.</li>
+                <li>Turn the page into a reusable Notion template.</li>
+              </ul>
+            </div>
+          </aside>
+        </section>
+      </section>
+    </main>
 
     <script>
-      const noBtn = document.getElementById("noBtn");
-      const yesBtn = document.getElementById("yesBtn");
-      const maybeBtn = document.getElementById("maybeBtn");
-      const message = document.getElementById("message");
-      const dogImg = document.getElementById("dogImg");
-      const canvas = document.getElementById("confetti");
-      const ctx = canvas.getContext("2d");
+      const notesInput = document.getElementById("notesInput");
+      const startTime = document.getElementById("startTime");
+      const endTime = document.getElementById("endTime");
+      const energy = document.getElementById("energy");
+      const breaks = document.getElementById("breaks");
+      const planBtn = document.getElementById("planBtn");
+      const sampleBtn = document.getElementById("sampleBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const notionBtn = document.getElementById("notionBtn");
+      const markdownBtn = document.getElementById("markdownBtn");
+      const csvBtn = document.getElementById("csvBtn");
+      const calendarBtn = document.getElementById("calendarBtn");
+      const googleBtn = document.getElementById("googleBtn");
+      const todoistBtn = document.getElementById("todoistBtn");
+      const remindersBtn = document.getElementById("remindersBtn");
+      const tasksBtn = document.getElementById("tasksBtn");
+      const notionStatus = document.getElementById("notionStatus");
+      const timeline = document.getElementById("timeline");
+      const reasoning = document.getElementById("reasoning");
+      const taskCount = document.getElementById("taskCount");
+      const focusCount = document.getElementById("focusCount");
+      const quickCount = document.getElementById("quickCount");
+      const plannedHours = document.getElementById("plannedHours");
+      const todayLabel = document.getElementById("todayLabel");
 
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+      const samples = [
+        "Study machine learning lecture - 90m\nSubmit rent payment\nWalk 30m\nReply to internship recruiter\nMeal prep\nFix portfolio bug due tonight\nLaundry\nMeditate 10m",
+        "Physics homework 2h\nCall mom\nBuy notebook and pencils\nTeam meeting at 3pm\nClean desk 20m\nPlan weekend trip\nRead AI agent docs 45m",
+      ];
+
+      let lastPlan = [];
+      let lastTemplate = "";
+
+      todayLabel.textContent = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      }).format(new Date());
+
+      function parseMinutes(text) {
+        const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*(h|hr|hour|hours)\b/i);
+        const minuteMatch = text.match(/(\d+)\s*(m|min|mins|minute|minutes)\b/i);
+        let minutes = 0;
+        if (hourMatch) minutes += Number(hourMatch[1]) * 60;
+        if (minuteMatch) minutes += Number(minuteMatch[1]);
+        return minutes || null;
       }
 
-      resizeCanvas();
-      window.addEventListener("resize", resizeCanvas);
+      function classifyTask(title, minutes) {
+        const lower = title.toLowerCase();
+        const urgentWords = ["due", "tonight", "tomorrow", "urgent", "deadline", "submit", "pay", "bill"];
+        const errandWords = ["buy", "pickup", "pick up", "groceries", "dentist", "doctor", "call", "laundry"];
+        const focusWords = ["study", "read", "finish", "write", "practice", "code", "project", "homework", "lesson"];
 
-      function moveNoButton() {
-        const padding = 16;
-        const maxX = window.innerWidth - noBtn.offsetWidth - padding;
-        const maxY = window.innerHeight - noBtn.offsetHeight - padding;
-        const nextX = Math.max(padding, Math.random() * maxX);
-        const nextY = Math.max(padding, Math.random() * maxY);
+        const urgent = urgentWords.some((word) => lower.includes(word));
+        let type = "quick";
+        if (errandWords.some((word) => lower.includes(word))) type = "errand";
+        if (focusWords.some((word) => lower.includes(word)) || minutes >= 60) type = "deep";
 
-        noBtn.style.position = "fixed";
-        noBtn.style.left = `${nextX}px`;
-        noBtn.style.top = `${nextY}px`;
+        return { type, urgent };
       }
 
-      noBtn.addEventListener("mouseenter", moveNoButton);
-      noBtn.addEventListener("touchstart", moveNoButton);
+      function cleanTitle(line) {
+        return line
+          .replace(/^[-*\d.)\s]+/, "")
+          .replace(/\b\d+(?:\.\d+)?\s*(h|hr|hour|hours|m|min|mins|minute|minutes)\b/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
 
-      let confettiPieces = [];
-      let animationId = null;
+      function parseTasks(text) {
+        return text
+          .split(/\n|;/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line, index) => {
+            const minutes = parseMinutes(line) || 30;
+            const title = cleanTitle(line) || line;
+            const classification = classifyTask(title, minutes);
+            return {
+              id: index + 1,
+              title,
+              minutes,
+              ...classification,
+            };
+          });
+      }
 
-      function createConfettiPiece() {
+      function toMinutes(value) {
+        const [hours, minutes] = value.split(":").map(Number);
+        return hours * 60 + minutes;
+      }
+
+      function formatTime(total) {
+        const hours = Math.floor(total / 60) % 24;
+        const minutes = total % 60;
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+      }
+
+      function scoreTask(task) {
+        let score = 0;
+        if (task.urgent) score += 40;
+        if (task.type === "deep") score += energy.value === "morning" ? 30 : 16;
+        if (task.type === "quick") score += 18;
+        if (task.type === "errand") score += energy.value === "evening" ? 24 : 12;
+        score += Math.max(0, 80 - task.minutes) / 10;
+        return score;
+      }
+
+      function addBreakIfNeeded(current, index) {
+        if (breaks.value === "light") return current + (index > 0 && index % 4 === 0 ? 10 : 0);
+        if (breaks.value === "heavy") return current + (index > 0 ? 10 : 0);
+        return current + (index > 0 && index % 3 === 0 ? 15 : 0);
+      }
+
+      function buildPlan() {
+        const tasks = parseTasks(notesInput.value);
+        const dayEnd = toMinutes(endTime.value);
+        let cursor = toMinutes(startTime.value);
+        const ordered = tasks.sort((a, b) => scoreTask(b) - scoreTask(a));
+        const planned = [];
+
+        ordered.forEach((task, index) => {
+          cursor = addBreakIfNeeded(cursor, index);
+          const end = cursor + task.minutes;
+          if (end <= dayEnd) {
+            planned.push({ ...task, start: cursor, end });
+            cursor = end;
+          }
+        });
+
+        return planned;
+      }
+
+      function taskLine(task) {
+        const tag = task.urgent ? "Priority" : task.type === "deep" ? "Focus" : task.type === "errand" ? "Errand" : "Quick win";
+        return `- [ ] ${task.title} (${task.minutes} min) - ${tag}`;
+      }
+
+      function buildNotionTemplate(plan) {
+        const today = new Intl.DateTimeFormat("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }).format(new Date());
+        const deepTasks = plan.filter((task) => task.type === "deep");
+        const quickTasks = plan.filter((task) => task.type === "quick");
+        const errands = plan.filter((task) => task.type === "errand");
+        const priorities = plan.filter((task) => task.urgent).concat(deepTasks).slice(0, 3);
+        const totalMinutes = plan.reduce((sum, task) => sum + task.minutes, 0);
+        const scheduleRows = plan
+          .map((task) => `| ${formatTime(task.start)}-${formatTime(task.end)} | ${task.title} | ${task.type}${task.urgent ? " + urgent" : ""} |`)
+          .join("\n");
+
+        return `# Daily Routine - ${today}
+
+> Today has ${plan.length} planned tasks, ${Math.round((totalMinutes / 60) * 10) / 10} focused hours, and a clear finish line.
+
+## Morning Dashboard
+
+**Mood:** 
+**Energy:** ${energy.value}
+**Theme of the day:** 
+**One thing that would make today successful:** 
+
+## Top 3 Priorities
+
+${priorities.length ? priorities.map(taskLine).join("\n") : "- [ ] Choose the one task that matters most."}
+
+## Time-Blocked Schedule
+
+| Time | Task | Mode |
+| --- | --- | --- |
+${scheduleRows || "| -- | Add tasks first | -- |"}
+
+## Deep Work
+
+${deepTasks.length ? deepTasks.map(taskLine).join("\n") : "- [ ] Add one meaningful focus block."}
+
+## Quick Wins
+
+${quickTasks.length ? quickTasks.map(taskLine).join("\n") : "- [ ] Add one quick task you can finish in under 30 minutes."}
+
+## Errands and Admin
+
+${errands.length ? errands.map(taskLine).join("\n") : "- [ ] Add calls, payments, shopping, or admin tasks here."}
+
+## Notes Inbox
+
+${notesInput.value
+  .split(/\n/)
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .map((line) => `- ${line}`)
+  .join("\n")}
+
+## Evening Reset
+
+- [ ] Clear desk or room for 10 minutes
+- [ ] Move unfinished tasks to tomorrow
+- [ ] Pick tomorrow's first task
+
+## Reflection
+
+**What went well?**
+
+**What felt heavy?**
+
+**What should I change tomorrow?**`;
+      }
+
+      function buildNotionPayload(plan) {
         return {
-          x: Math.random() * canvas.width,
-          y: Math.random() * -canvas.height,
-          size: 6 + Math.random() * 8,
-          color: `hsl(${Math.random() * 360}, 90%, 60%)`,
-          speed: 2 + Math.random() * 4,
-          drift: -1 + Math.random() * 2,
-          rotation: Math.random() * Math.PI,
-          spin: -0.05 + Math.random() * 0.1,
+          title: `Daily Routine - ${new Intl.DateTimeFormat("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }).format(new Date())}`,
+          template: lastTemplate || buildNotionTemplate(plan),
+          rawNotes: notesInput.value,
+          settings: {
+            energy: energy.value,
+            breaks: breaks.value,
+            start: startTime.value,
+            end: endTime.value,
+          },
+          tasks: plan.map((task) => ({
+            title: task.title,
+            minutes: task.minutes,
+            type: task.type,
+            urgent: task.urgent,
+            start: formatTime(task.start),
+            end: formatTime(task.end),
+          })),
         };
       }
 
-      function startConfetti() {
-        confettiPieces = Array.from({ length: 180 }, createConfettiPiece);
-        if (animationId) {
-          cancelAnimationFrame(animationId);
+      function renderPlan(plan) {
+        lastPlan = plan;
+        lastTemplate = buildNotionTemplate(plan);
+        timeline.innerHTML = "";
+
+        if (!plan.length) {
+          timeline.innerHTML = '<div class="empty"><p>No tasks fit your selected day window. Try a wider time range or shorter task notes.</p></div>';
+        } else {
+          const template = document.createElement("pre");
+          template.className = "template-output";
+          template.textContent = lastTemplate;
+          timeline.appendChild(template);
+
+          plan.forEach((task) => {
+            const block = document.createElement("article");
+            block.className = "block";
+
+            const time = document.createElement("div");
+            time.className = "time";
+            time.append(`${formatTime(task.start)}`);
+            time.appendChild(document.createElement("br"));
+            time.append(`${formatTime(task.end)}`);
+
+            const content = document.createElement("div");
+            const title = document.createElement("div");
+            title.className = "task-title";
+            title.textContent = task.title;
+
+            const meta = document.createElement("div");
+            meta.className = "task-meta";
+            const duration = document.createElement("span");
+            duration.textContent = `${task.minutes} min`;
+            const note = document.createElement("span");
+            note.textContent = task.type === "deep" ? "best for focus" : task.type === "errand" ? "batch with errands" : "quick win";
+            meta.append(duration, note);
+            content.append(title, meta);
+
+            const tags = document.createElement("div");
+            const typeTag = document.createElement("span");
+            typeTag.className = `pill ${task.type}`;
+            typeTag.textContent = task.type;
+            tags.appendChild(typeTag);
+            if (task.urgent) {
+              const urgentTag = document.createElement("span");
+              urgentTag.className = "pill urgent";
+              urgentTag.textContent = "urgent";
+              tags.append(" ", urgentTag);
+            }
+
+            block.append(time, content, tags);
+            timeline.appendChild(block);
+          });
         }
-        animateConfetti();
+
+        const deep = plan.filter((task) => task.type === "deep").length;
+        const quick = plan.filter((task) => task.type === "quick").length;
+        const totalMinutes = plan.reduce((sum, task) => sum + task.minutes, 0);
+        taskCount.textContent = plan.length;
+        focusCount.textContent = deep;
+        quickCount.textContent = quick;
+        plannedHours.textContent = `${Math.round((totalMinutes / 60) * 10) / 10}h`;
+
+        reasoning.innerHTML = "";
+        [
+          "Creates a Notion page title with today's date.",
+          "Adds a dashboard, top priorities, and a schedule table.",
+          "Groups tasks into deep work, quick wins, and errands.",
+          "Keeps the original raw notes in a Notes Inbox section.",
+        ].forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          reasoning.appendChild(li);
+        });
       }
 
-      function animateConfetti() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      async function copyPlan() {
+        try {
+          await navigator.clipboard.writeText(lastTemplate || "No template generated yet.");
+          copyBtn.textContent = "Copied";
+          notionStatus.textContent = "Template copied. Paste it into Notion.";
+        } catch {
+          copyBtn.textContent = "Copy blocked";
+          notionStatus.textContent = "Browser blocked clipboard access. Use Download MD instead.";
+        }
+        setTimeout(() => {
+          copyBtn.textContent = "Copy Template";
+        }, 1200);
+      }
 
-        confettiPieces.forEach((p) => {
-          p.y += p.speed;
-          p.x += p.drift;
-          p.rotation += p.spin;
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
 
-          if (p.y > canvas.height + 20) {
-            p.y = -20;
-            p.x = Math.random() * canvas.width;
+      function csvCell(value) {
+        return `"${String(value ?? "").replace(/"/g, '""')}"`;
+      }
+
+      function currentPlan() {
+        const plan = lastPlan.length ? lastPlan : buildPlan();
+        renderPlan(plan);
+        return plan;
+      }
+
+      function todayStamp() {
+        const now = new Date();
+        return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      }
+
+      function dateTimeStamp(time) {
+        return `${todayStamp()}T${time.replace(":", "")}00`;
+      }
+
+      function icsText(value) {
+        return String(value ?? "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\n/g, "\\n")
+          .replace(/,/g, "\\,")
+          .replace(/;/g, "\\;");
+      }
+
+      function googleDateTime(time) {
+        return `${todayStamp()}T${time.replace(":", "")}00`;
+      }
+
+      function integrationRows(plan) {
+        return plan.map((task) => ({
+          task: task.title,
+          start: formatTime(task.start),
+          end: formatTime(task.end),
+          minutes: task.minutes,
+          mode: task.type,
+          priority: task.urgent ? "High" : "Normal",
+          done: "false",
+          notes: task.type === "deep" ? "Focus block" : task.type === "errand" ? "Errand/admin" : "Quick win",
+        }));
+      }
+
+      function downloadMarkdown() {
+        const plan = lastPlan.length ? lastPlan : buildPlan();
+        renderPlan(plan);
+        downloadFile("daily-routine-notion-template.md", lastTemplate, "text/markdown;charset=utf-8");
+        notionStatus.textContent = "Downloaded Markdown. Import or paste it into Notion for the page-style template.";
+      }
+
+      function downloadCsv() {
+        const plan = currentPlan();
+        const rows = [
+          ["Task", "Start", "End", "Minutes", "Mode", "Priority", "Done", "Notes"],
+          ...integrationRows(plan).map((row) => [row.task, row.start, row.end, row.minutes, row.mode, row.priority, row.done, row.notes]),
+        ];
+        const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
+        downloadFile("daily-routine-notion-database.csv", csv, "text/csv;charset=utf-8");
+        notionStatus.textContent = "Downloaded task CSV. Import it into Notion, TickTick, Sheets, Airtable, or another task database.";
+      }
+
+      function downloadCalendarIcs() {
+        const plan = currentPlan();
+        const events = plan
+          .map((task, index) => {
+            const uid = `${todayStamp()}-${index + 1}-${task.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}@routine-agent`;
+            return [
+              "BEGIN:VEVENT",
+              `UID:${uid}`,
+              `DTSTAMP:${dateTimeStamp(formatTime(task.start))}`,
+              `DTSTART:${dateTimeStamp(formatTime(task.start))}`,
+              `DTEND:${dateTimeStamp(formatTime(task.end))}`,
+              `SUMMARY:${icsText(task.title)}`,
+              `DESCRIPTION:${icsText(`${task.type}${task.urgent ? " | priority" : ""} | generated from routine planner`)}`,
+              "END:VEVENT",
+            ].join("\r\n");
+          })
+          .join("\r\n");
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Routine Agent//Daily Planner//EN", "CALSCALE:GREGORIAN", events, "END:VCALENDAR"].join("\r\n");
+        downloadFile("daily-routine-calendar.ics", ics, "text/calendar;charset=utf-8");
+        notionStatus.textContent = "Downloaded ICS. Import it into Google Calendar, Apple Calendar, Outlook, Fantastical, or Proton Calendar.";
+      }
+
+      function openGoogleCalendarLinks() {
+        const plan = currentPlan();
+        if (!plan.length) {
+          notionStatus.textContent = "Generate a plan first.";
+          return;
+        }
+        plan.slice(0, 8).forEach((task, index) => {
+          const params = new URLSearchParams({
+            action: "TEMPLATE",
+            text: task.title,
+            dates: `${googleDateTime(formatTime(task.start))}/${googleDateTime(formatTime(task.end))}`,
+            details: `${task.type}${task.urgent ? " | priority" : ""} | generated from routine planner`,
+          });
+          setTimeout(() => window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, "_blank", "noreferrer"), index * 250);
+        });
+        notionStatus.textContent = "Opened Google Calendar event tabs for the first 8 time blocks. Use Calendar ICS for the full routine in one import.";
+      }
+
+      function downloadTodoistCsv() {
+        const plan = currentPlan();
+        const rows = [
+          ["TYPE", "CONTENT", "DESCRIPTION", "PRIORITY", "INDENT", "AUTHOR", "RESPONSIBLE", "DATE", "DATE_LANG", "TIMEZONE"],
+          ...plan.map((task) => [
+            "task",
+            task.title,
+            `${formatTime(task.start)}-${formatTime(task.end)} | ${task.type}`,
+            task.urgent ? "4" : task.type === "deep" ? "3" : "1",
+            "1",
+            "",
+            "",
+            "today",
+            "en",
+            Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+          ]),
+        ];
+        downloadFile("daily-routine-todoist.csv", rows.map((row) => row.map(csvCell).join(",")).join("\n"), "text/csv;charset=utf-8");
+        notionStatus.textContent = "Downloaded Todoist CSV. Import it into a Todoist project.";
+      }
+
+      function downloadRemindersText() {
+        const plan = currentPlan();
+        const text = plan.map((task) => `[ ] ${formatTime(task.start)}-${formatTime(task.end)} ${task.title}`).join("\n");
+        downloadFile("daily-routine-reminders.txt", text, "text/plain;charset=utf-8");
+        notionStatus.textContent = "Downloaded checklist text. Paste the lines into Apple Reminders, Things, Microsoft To Do, or any notes app.";
+      }
+
+      function downloadTasksJson() {
+        const plan = currentPlan();
+        downloadFile(
+          "daily-routine-tasks.json",
+          JSON.stringify({ exportedAt: new Date().toISOString(), tasks: integrationRows(plan) }, null, 2),
+          "application/json;charset=utf-8",
+        );
+        notionStatus.textContent = "Downloaded JSON for custom automations, Zapier, Make, Shortcuts, or your own API backend.";
+      }
+
+      async function createInNotion() {
+        const plan = lastPlan.length ? lastPlan : buildPlan();
+        renderPlan(plan);
+        notionBtn.disabled = true;
+        notionBtn.textContent = "Creating...";
+        notionStatus.textContent = "Sending the structured template to your local Notion API server.";
+        const timeout = new AbortController();
+        const timeoutId = setTimeout(() => timeout.abort(), 16000);
+
+        try {
+          const response = await fetch("/api/create-notion-template", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(buildNotionPayload(plan)),
+            signal: timeout.signal,
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Notion request failed.");
           }
 
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rotation);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-          ctx.restore();
-        });
-
-        animationId = requestAnimationFrame(animateConfetti);
+          notionStatus.innerHTML = `Created in Notion: <a href="${data.url}" target="_blank" rel="noreferrer">Open page</a>`;
+        } catch (error) {
+          notionStatus.textContent =
+            error.name === "AbortError"
+              ? "Notion request timed out. Check .env credentials and parent page sharing, or use Download MD/CSV."
+              : error.message;
+        } finally {
+          clearTimeout(timeoutId);
+          notionBtn.disabled = false;
+          notionBtn.textContent = "Create in Notion";
+        }
       }
 
-      yesBtn.addEventListener("click", () => {
-        message.textContent = "Yay! I can't wait to celebrate with you!";
-        dogImg.style.display = "block";
-        startConfetti();
+      planBtn.addEventListener("click", () => renderPlan(buildPlan()));
+      sampleBtn.addEventListener("click", () => {
+        notesInput.value = samples[Math.floor(Math.random() * samples.length)];
+        renderPlan(buildPlan());
       });
-
-      maybeBtn.addEventListener("click", () => {
-        message.textContent = "I can wait... but I hope it's a yes!";
-      });
+      copyBtn.addEventListener("click", copyPlan);
+      notionBtn.addEventListener("click", createInNotion);
+      markdownBtn.addEventListener("click", downloadMarkdown);
+      csvBtn.addEventListener("click", downloadCsv);
+      calendarBtn.addEventListener("click", downloadCalendarIcs);
+      googleBtn.addEventListener("click", openGoogleCalendarLinks);
+      todoistBtn.addEventListener("click", downloadTodoistCsv);
+      remindersBtn.addEventListener("click", downloadRemindersText);
+      tasksBtn.addEventListener("click", downloadTasksJson);
+      renderPlan(buildPlan());
     </script>
   </body>
 </html>
